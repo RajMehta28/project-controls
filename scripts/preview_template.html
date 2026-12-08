@@ -37,7 +37,7 @@ footer{max-width:1200px;margin:auto;padding:0 16px 24px;color:var(--mute);font-s
 /*PITCHCSS*/</style></head><body>
 <header><h1>Infrastructure Project Controls <span class="badge">SAMPLE DATA</span></h1>
 <div class="sub" id="sub"></div>
-<nav id="nav"><a href="#pitch">Start Here</a><a href="#studies">Cost Studies</a><a href="#summary">Executive Summary</a><a href="#cost">Cost by Package</a><a href="#schedule">Schedule</a><a href="#risk">Risk</a><a href="#trends">Cost Trends</a></nav></header>
+<nav id="nav"><a href="#pitch">Start Here</a><a href="#studies">Cost Studies</a><a href="#check">Report Check</a><a href="#summary">Executive Summary</a><a href="#cost">Cost by Package</a><a href="#schedule">Schedule</a><a href="#risk">Risk</a><a href="#trends">Cost Trends</a></nav></header>
 <main>
 <!--PITCH-->
 <section id="summary"><div class="kpis" id="kpis"></div>
@@ -57,6 +57,25 @@ footer{max-width:1200px;margin:auto;padding:0 16px 24px;color:var(--mute);font-s
 <div class="card"><div class="tag">Study 2</div><h2>Which forecast should we believe?</h2><div class="study"><dl id="s2"></dl><div><div class="ch sm"><div class="svgc" id="s2c"></div></div></div></div></div>
 <div class="card"><div class="tag">Study 3</div><h2>Is the pending money really our problem?</h2><div class="study"><dl id="s3"></dl><div><div><div class="svgc" id="s3c"></div></div></div></div></div>
 <p class="sub" style="margin:0 0 8px">Each study: Question, Data, Finding, $ Impact, Recommendation. Sample data shows the method, not real project results.</p>
+</section>
+<section id="check">
+<div class="card intro"><div class="tag">My take</div><p style="margin:6px 0 0">Every month someone compares the new cost report with last month’s, line by line, by hand. <b>This check does it in under a second and lists only what needs a look</b>, so the team spends its time on the few lines that matter. Below: the August vs September report for the sample project.</p></div>
+<div class="kpis" id="ck"></div>
+<div class="card"><h2>Items to review</h2><div class="tw"><table id="ct"></table></div><p class="n" id="cn"></p></div>
+<div class="grid">
+<div class="card"><h2>Changes that passed (explained)</h2><div class="tw"><table id="cp"></table></div><p class="n">A budget or forecast change is fine when it carries an approved trend or a written reason, so these are not flagged.</p></div>
+<div class="card"><h2>The five checks</h2><table><tr><th>Check</th><th>Flags when</th></tr>
+<tr><td>Budget moved, no approval</td><td>A budget changed with no trend, or with a trend not yet approved</td></tr>
+<tr><td>Actuals went down</td><td>Actual cost to date is lower than last month</td></tr>
+<tr><td>Forecast moved, no comment</td><td>EAC moved more than 5% with no reason given</td></tr>
+<tr><td>Cost far ahead of work</td><td>This month’s cost is over 1.25× the work done (over $100K)</td></tr>
+<tr><td>Spent past commitment</td><td>Actuals are higher than committed POs and subcontracts</td></tr></table></div>
+</div>
+<div class="card"><h2>Try it on two report exports</h2>
+<p class="sub" style="margin:0 0 10px">Choose last month’s and this month’s report as CSV files with these columns: account_code, account_name, budget_usd, committed_usd, earned_to_date_usd, actual_to_date_usd, eac_usd, trend_ref, comment. Files stay in your browser; nothing is uploaded.</p>
+<div class="row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end"><label style="font-size:13px">Last month<br><input type="file" id="cf1" accept=".csv,text/csv"></label><label style="font-size:13px">This month<br><input type="file" id="cf2" accept=".csv,text/csv"></label>
+<button id="crun" style="font:inherit;padding:7px 14px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:600;cursor:pointer">Run check</button><button id="creset" style="font:inherit;padding:7px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer">Back to sample</button></div>
+<p class="n" id="cmsg"></p></div>
 </section>
 </main>
 <footer>Fictional sample data for a portfolio project. Not affiliated with any company or real project. Built from PostgreSQL views; the Power BI version uses the same measures.</footer>
@@ -152,9 +171,42 @@ function draw(){const sec=document.querySelector("section.on");if(!sec)return;co
   vbar("s2c",{labels:["To plan","Reported","CPI x SPI"],data:[S.s2.plan,S.s2.cpi,S.s2.cs].map(v=>v/1e6),colors:["var(--pv)","var(--ev)","var(--ac)"],ref:{name:"Budget",value:S.s2.bac/1e6},fmt:v=>"$"+v.toFixed(2)+"M"});
   hbar("s3c",{labels:["Pending trends"],stacked:true,fmt:v=>"$"+v.toFixed(2)+"M",tfmt:v=>"$"+v+"M",series:[{name:"Client recoverable",data:[S.s3.client/1e6],color:"var(--g)"},{name:"Internal exposure",data:[S.s3.internal/1e6],color:"var(--r)"}]})}}
 sel.onchange=draw;
-const VIEWS=["pitch","studies","summary","cost","schedule","risk","trends"];
+const VIEWS=["pitch","studies","check","summary","cost","schedule","risk","trends"];
 function route(){const h=(location.hash||"").slice(1);const id=VIEWS.includes(h)?h:"pitch";
  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==id));document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+id));draw();}
 document.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const h=a.getAttribute("href");try{history.replaceState(null,"",h)}catch(_){}route.call(null);if(location.hash!==h){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on","#"+s.id==h));document.querySelectorAll("nav a").forEach(x=>x.classList.toggle("on",x===a));draw()}}));
 addEventListener("hashchange",route);let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(draw,150)});route();
+
+// ---------- Report Check ----------
+function parseCSV(t){const rows=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'&&t[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=""}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);f="";if(row.some(x=>x!==""))rows.push(row);row=[]}else f+=c}row.push(f);if(row.some(x=>x!==""))rows.push(row);
+ const h=rows.shift().map(x=>x.trim());return rows.map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]??"").trim()])))}
+const num=v=>+String(v).replace(/[$,\s]/g,"")||0;
+function reportCheck(prev,cur,trends){const st=Object.fromEntries(trends.map(t=>[t.id,t.status])),P=Object.fromEntries(prev.map(r=>[r.account_code,r])),out=[],ok=[];
+ for(const r of cur){const p=P[r.account_code];if(!p)continue;const add=(rule,sev,what,act,val)=>out.push({acc:r.account_code,name:r.account_name,rule,sev,what,act,val});
+  const db=num(r.budget_usd)-num(p.budget_usd),ref=(r.trend_ref||"").trim(),cm=(r.comment||"").trim();
+  if(db){if(!ref)add("Budget moved, no trend","High",`Budget ${sg(db)} with no trend reference`,"Find the approval or reverse the change",Math.abs(db));
+   else if(st[ref]!=="Approved")add("Budget moved, trend not approved","High",`Budget ${sg(db)} on ${ref}, which is ${st[ref]||"not in the trend log"}`,"Hold until the trend is approved",Math.abs(db));
+   else ok.push({acc:r.account_code,name:r.account_name,what:`Budget ${sg(db)}`,why:`Trend ${ref} approved`})}
+  const da=num(r.actual_to_date_usd)-num(p.actual_to_date_usd);
+  if(da<0)add("Actuals went down","High",`Actual to date ${sg(da)}`,"Check for a reversal or a miscoded invoice",-da);
+  const pe=num(p.eac_usd),ce=num(r.eac_usd);if(pe){const de=ce/pe-1;if(Math.abs(de)>.05){if(!cm)add("Forecast moved, no comment","Medium",`EAC ${(de>0?"+":"")+(de*100).toFixed(1)}% (${sg(ce-pe)})`,"Ask the account owner for the reason",Math.abs(ce-pe));else if(!db)ok.push({acc:r.account_code,name:r.account_name,what:`EAC ${(de>0?"+":"")+(de*100).toFixed(1)}%`,why:`Comment: “${cm}”`})}}
+  const dev=num(r.earned_to_date_usd)-num(p.earned_to_date_usd);if(da>1e5&&dev>0&&da/dev>1.25)add("Cost far ahead of work","Medium",`Spent ${K2(da)} this month vs ${K2(dev)} of work done (${(da/dev).toFixed(2)}×)`,"Check invoice coding for this account",da-dev);
+  if(num(r.actual_to_date_usd)>num(r.committed_usd))add("Spent past commitment","Medium",`Actuals exceed commitments by ${K2(num(r.actual_to_date_usd)-num(r.committed_usd))}`,"Check for a missing PO change",num(r.actual_to_date_usd)-num(r.committed_usd))}
+ return {out,ok,n:cur.length}}
+function sg(v){return(v<0?"-$":"+$")+Math.abs(Math.round(v)).toLocaleString("en-US")}
+function K2(v){return "$"+Math.round(v).toLocaleString("en-US")}
+function renderCheck(prev,cur,label){const t0=performance.now(),R=reportCheck(prev,cur,D.trends),ms=Math.max(1,Math.round(performance.now()-t0));
+ const hi=R.out.filter(x=>x.sev=="High").length,val=R.out.reduce((a,x)=>a+x.val,0),accs=new Set(R.out.map(x=>x.acc)).size;
+ k("ck",[["Accounts checked",R.n],["Items to review",R.out.length+" on "+accs+" accounts"],["High priority",hi,hi?"R":"G"],["Dollars behind the flags",M(val)],["Time to check",ms+" ms"]]);
+ document.querySelectorAll("#ck .v.R,#ck .v.G").forEach(e=>e.style.color=css(e.classList.contains("R")?"--r":"--g"));
+ document.getElementById("ct").innerHTML="<tr><th>Priority</th><th>Account</th><th>Check</th><th>What changed</th><th>Next step</th></tr>"+(R.out.length?R.out.sort((a,b)=>(a.sev>b.sev?1:-1)||b.val-a.val).map(x=>`<tr><td><span class="pill ${x.sev=="High"?"R":"A"}">${x.sev}</span></td><td>${x.acc} ${x.name}</td><td>${x.rule}</td><td>${x.what}</td><td>${x.act}</td></tr>`).join(""):`<tr><td colspan="5">Nothing to review.</td></tr>`);
+ document.getElementById("cp").innerHTML="<tr><th>Account</th><th>Change</th><th>Why it passed</th></tr>"+(R.ok.length?R.ok.map(x=>`<tr><td>${x.acc} ${x.name}</td><td>${x.what}</td><td>${x.why}</td></tr>`).join(""):`<tr><td colspan="3">No explained changes this month.</td></tr>`);
+ document.getElementById("cn").textContent=label}
+renderCheck(D.report.prev,D.report.cur,"Sample: August vs September 2026 report, 24 control accounts. Simulated data with planted issues.");
+document.getElementById("crun").onclick=async()=>{const a=document.getElementById("cf1").files[0],b=document.getElementById("cf2").files[0],m=document.getElementById("cmsg");
+ if(!a||!b){m.textContent="Choose both files first.";return}
+ try{const p=parseCSV(await a.text()),c=parseCSV(await b.text()),need=["account_code","budget_usd","actual_to_date_usd","eac_usd"],miss=need.filter(x=>!(x in (c[0]||{}))||!(x in (p[0]||{})));
+  if(miss.length){m.textContent="Missing columns: "+miss.join(", ");return}
+  renderCheck(p,c,`Your files: ${a.name} vs ${b.name}. Trend approvals are read from the sample trend log.`);m.textContent="Checked "+c.length+" accounts."}catch(e){m.textContent="Could not read those files: "+e.message}};
+document.getElementById("creset").onclick=()=>{renderCheck(D.report.prev,D.report.cur,"Sample: August vs September 2026 report, 24 control accounts. Simulated data with planted issues.");document.getElementById("cmsg").textContent=""};
 /*PITCHJS*/</script></body></html>

@@ -83,3 +83,14 @@ Then build the Power BI file on Windows (see `MAC_SETUP.md` if you are on a Mac)
 - Schedule check flags one open end (A07 has no successor) and 10 activities over 60 days.
 
 Practice idea: rebuild these 16 activities in Primavera P6, link them the same way, and check that P6 gives the same critical path and dates.
+
+## Report Check (cost dashboard tab)
+
+Compares this month's cost report with last month's and lists only what needs a look, using five checks:
+budget moved without an approved trend, actuals went down, forecast moved more than 5% with no comment,
+cost far ahead of work done (possible miscoding), and spending past commitments.
+
+- Sample: `data/cost_report_2026-08.csv` vs `data/cost_report_2026-09.csv` (24 control accounts, built by `scripts/make_cost_reports.py` with planted issues).
+- Result: 7 items on 6 accounts, 3 high priority; two explained changes correctly pass.
+- Same rules in Python: `python scripts/report_check.py data/cost_report_2026-08.csv data/cost_report_2026-09.csv`
+- On the live dashboard you can run it on your own two CSV exports; files stay in the browser.

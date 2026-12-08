@@ -45,5 +45,9 @@ data["studies"]={"s1":{"lost":s1,"corr":corr,"m07":int(msx.loc["M07","var"]),"m0
  "s2":{"bac":u.bac_usd,"plan":eac_plan,"cpi":u.eac,"cs":eac_cs,"m06":int(msx.loc["M06","var"]),"m10":int(msx.loc["M10","var"])},
  "s3":{"client":float(pend.get("Client",0)),"internal":float(pend.get("Internal",0)),"eac":float(data["eac"]),
   "items":[{"id":r.trend_id,"desc":r.trend_description,"amt":r.est_cost_impact_usd,"rec":r.recovery_type} for _,r in tr[tr.status=="Pending"].iterrows()]}}
+rep={}
+for nm,f in (("prev","data/cost_report_2026-08.csv"),("cur","data/cost_report_2026-09.csv")):
+    rep[nm]=pd.read_csv(f,dtype=str,keep_default_na=False).to_dict("records")
+data["report"]=rep
 html=open("scripts/preview_template.html").read().replace("/*DATA*/null",json.dumps(data,default=float))
 open("preview/index.html","w").write(inject(html, "cost")); print("preview/index.html written")
